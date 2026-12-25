@@ -1,23 +1,22 @@
 import streamlit as st
 
-from src.llm import ask_llm
-from src.store import get_collection, search_chunks
+import requests
+
+API_URL = "http://127.0.0.1:8000"
 
 st.title("Ask Documents")
 question = st.text_input("Ask about your documents:")
 
 if st.button("Ask") and question.strip():
     try:
-        chunks = search_chunks(question, get_collection())
-        if not chunks:
-            st.warning("Upload a document first.")
-            st.stop()
-        context = "\n\n".join(
-            f"[{i}] {c['source']}, page {c['page']}\n{c['text']}"
-            for i, c in enumerate(chunks, start=1)
-        )
-        answer = ask_llm(question, context)
-    except Exception as error:
+        r = requests.post(f"{API_URL}/ask",
+                          json={"question": question,
+                                "history": st.session_state.messages[-6:]},
+                          timeout=120)
+        r.raise_for_status()
+        data = r.json()
+        answer, standalone, chunks = data["answer"], data["standalone"], data["sources"]
+    except requests.RequestException as error:
         st.error(f"Something went wrong: {error}")
     else:
         st.write(answer)

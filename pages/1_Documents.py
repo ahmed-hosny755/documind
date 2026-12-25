@@ -1,26 +1,18 @@
+import requests
 import streamlit as st
 
-from src.documents import chunk_pages, extract_pages
-
-from src.store import add_chunks, get_collection
+API_URL = "http://127.0.0.1:8000"
 
 st.title("Documents")
 files = st.file_uploader("Upload PDF files", type="pdf", accept_multiple_files=True)
 
-for file in files:
-    try:
-        chunks = chunk_pages(extract_pages(file), file.name)
-    except Exception as error:
-        st.error(f"Could not read {file.name}: {error}")
-        continue
-
-    if not chunks:
-        st.warning(f"No text found in {file.name}. It may be a scanned PDF.")
-        continue
-
-    st.success(f"{file.name}: {len(chunks)} chunks")
-    add_chunks(chunks, get_collection())
-    with st.expander("Preview first 3 chunks"):
-        for chunk in chunks[:3]:
-            st.caption(f"Page {chunk['page']}")
-            st.text(chunk["text"])
+if st.button("Index files") and files:
+    for file in files:
+        try:
+            r = requests.post(f"{API_URL}/documents",
+                              files={"file": (file.name, file.getvalue(), "application/pdf")},
+                              timeout=300)
+            r.raise_for_status()
+            st.success(f"{file.name}: {r.json()['chunks']} chunks")
+        except requests.RequestException as error:
+            st.error(f"{file.name}: {error}")
