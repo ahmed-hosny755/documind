@@ -2,3 +2,6 @@ streamlit==1.69.0
 ddgs==9.16.1
 openai==3.76.1
 python-dotenv==1.2.4
+pypdf==6.17.0
+chromadb==1.5.9
+tokenizers>=0.20,<1
