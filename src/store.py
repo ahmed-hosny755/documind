@@ -1,6 +1,7 @@
 import chromadb
+import os
 
-DB_PATH = "chroma_db"
+DB_PATH = os.getenv("CHROMA_PATH", "chroma_db")
 
 
 def get_collection(path=DB_PATH):

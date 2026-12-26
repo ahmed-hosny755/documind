@@ -1,0 +1,7 @@
+.env
+.venv
+.git
+*.db
+*.log
+chroma_db
+reset_admin.py

@@ -1,0 +1,25 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DB_NAME: /data/app.db
+    CHROMA_PATH: /data/chroma_db
+    API_URL: http://api:8000
+  volumes:
+    - data:/data
+    - models:/root/.cache/chroma
+
+services:
+  api:
+    <<: *app
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:8000:8000"]
+  ui:
+    <<: *app
+    command: streamlit run app.py --server.address=0.0.0.0
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+
+volumes:
+  data:
+  models:
